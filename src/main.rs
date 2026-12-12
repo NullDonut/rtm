@@ -1,7 +1,8 @@
 mod file;
 mod util;
 
-use clap::{Parser, Subcommand};
+use clap::error::ErrorKind;
+use clap::{CommandFactory, Parser, Subcommand};
 
 /// A simple todo app
 #[derive(Parser)]
@@ -16,7 +17,7 @@ enum Commands {
     /// Add a task
     Add { name: Vec<String> },
 
-    /// Init a tasks folder
+    /// Init a tasks folder in current directory.
     Init {},
 
     /// List the tasks
@@ -28,6 +29,20 @@ enum Commands {
 
 fn main() {
     let args = Cli::parse();
+    let requires_tasks_dir = match args.command {
+        Commands::Init {} => false,
+        _ => true,
+    };
+
+    if requires_tasks_dir && !std::path::Path::new("./tasks").is_dir() {
+        let mut cmd = Cli::command();
+        cmd.error(
+            ErrorKind::Io,
+            "No `tasks` folder found in the current dir. Run `tm init` to make one.",
+        )
+        .exit();
+    }
+
     match args.command {
         Commands::Add { name } => {
             for ele in &name {
