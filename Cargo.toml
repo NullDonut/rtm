@@ -8,3 +8,7 @@ clap = {
     version = "4.0",
     features = ["derive"]
 }
+hex = "0.4.3"
+rand = {
+    version = "0.8",
+}
