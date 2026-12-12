@@ -26,7 +26,7 @@ pub fn tasks_list() {
             continue;
         }
         let file_path = format!("{}/main.md", entry.path().display());
-        let contents = fs::read_to_string(filePath).unwrap();
+        let contents = fs::read_to_string(file_path).unwrap();
         println!(
             "[{}] {contents}",
             entry.path().strip_prefix("./tasks/").unwrap().display()
