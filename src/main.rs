@@ -1,4 +1,4 @@
-mod file;
+mod task;
 mod util;
 
 use clap::error::ErrorKind;
@@ -52,6 +52,7 @@ fn main() {
             for ele in &name {
                 // Add ele.len check to check for empty strings with trim().
                 let hash = util::hash_gen::<6>();
+                task::tasks_add(&hash, ele);
                 println!("Adding {ele}:{hash}");
             }
         }
@@ -59,7 +60,7 @@ fn main() {
             println!("List : {active}");
         }
         Commands::Init {} => {
-            file::tasks_init();
+            task::tasks_init();
         }
     }
 }
