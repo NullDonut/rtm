@@ -1,5 +1,7 @@
+mod file;
+mod util;
+
 use clap::{Parser, Subcommand};
-use rand::RngCore;
 
 /// A simple todo app
 #[derive(Parser)]
@@ -13,6 +15,11 @@ struct Cli {
 enum Commands {
     /// Add a task
     Add { name: Vec<String> },
+
+    /// Init a tasks folder
+    Init {},
+
+    /// List the tasks
     List {
         #[arg(short, long)]
         active: bool,
@@ -24,18 +31,15 @@ fn main() {
     match args.command {
         Commands::Add { name } => {
             for ele in &name {
-                let hash = hash_gen::<6>();
+                let hash = util::hash_gen::<6>();
                 println!("Adding {ele}:{hash}");
             }
         }
         Commands::List { active } => {
             println!("List : {active}");
         }
+        Commands::Init {} => {
+            file::tasks_init();
+        }
     }
-}
-fn hash_gen<const N: usize>() -> String {
-    let mut bytes = vec![0u8; N / 2];
-    rand::thread_rng().fill_bytes(&mut bytes);
-    let s: String = hex::encode(bytes);
-    return s;
 }
