@@ -45,7 +45,12 @@ fn main() {
 
     match args.command {
         Commands::Add { name } => {
+            if name.len() == 0 {
+                let mut cmd = Cli::command();
+                cmd.error(ErrorKind::Io, "No `<TASK>` specified.").exit();
+            }
             for ele in &name {
+                // Add ele.len check to check for empty strings with trim().
                 let hash = util::hash_gen::<6>();
                 println!("Adding {ele}:{hash}");
             }
