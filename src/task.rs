@@ -19,16 +19,14 @@ pub fn tasks_add(hex: &String, task: &String) {
     file.write_all(task.to_string().as_bytes())
         .expect(&format!("Unable to write to file [./tasks/{hex}/main.md]."));
 }
-pub fn tasks_list() {
+pub fn tasks_list() -> io::Result<()> {
     let mut out = BufWriter::new(io::stdout().lock());
-    for entry in fs::read_dir("./tasks/").unwrap() {
-        let entry = entry.unwrap();
-        if !entry.file_type().unwrap().is_dir() {
+    for entry in fs::read_dir("./tasks/")? {
+        let entry = entry?;
+        let Ok(contents) = fs::read_to_string(entry.path().join("main.md")) else {
             continue;
-        }
-        let file_path = format!("{}/main.md", entry.path().display());
-        let contents = fs::read_to_string(file_path).unwrap();
-        writeln!(out, "[{}] {}", entry.file_name().display(), contents).unwrap();
+        };
+        writeln!(out, "[{}] {}", entry.file_name().display(), contents)?;
     }
-    out.flush().unwrap();
+    out.flush()
 }

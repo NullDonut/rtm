@@ -58,7 +58,9 @@ fn main() {
         }
         Commands::List { active: _ } => {
             // println!("List : {active}");
-            task::tasks_list();
+            if let Err(e) = task::tasks_list() {
+                eprintln!("Failed to list tasks: {e}");
+            }
         }
         Commands::Init {} => {
             task::tasks_init();
