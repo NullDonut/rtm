@@ -25,6 +25,11 @@ pub fn tasks_list() {
         if !entry.file_type().unwrap().is_dir() {
             continue;
         }
-        println!("{}", entry.path().display());
+        let file_path = format!("{}/main.md", entry.path().display());
+        let contents = fs::read_to_string(filePath).unwrap();
+        println!(
+            "[{}] {contents}",
+            entry.path().strip_prefix("./tasks/").unwrap().display()
+        );
     }
 }
