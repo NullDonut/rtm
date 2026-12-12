@@ -19,3 +19,12 @@ pub fn tasks_add(hex: &String, task: &String) {
     file.write_all(task.to_string().as_bytes())
         .expect(&format!("Unable to write to file [./tasks/{hex}/main.md]."));
 }
+pub fn tasks_list() {
+    for entry in fs::read_dir("./tasks/").unwrap() {
+        let entry = entry.unwrap();
+        if !entry.file_type().unwrap().is_dir() {
+            continue;
+        }
+        println!("{}", entry.path().display());
+    }
+}

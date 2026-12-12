@@ -56,8 +56,9 @@ fn main() {
                 println!("Adding {ele}:{hash}");
             }
         }
-        Commands::List { active } => {
-            println!("List : {active}");
+        Commands::List { active: _ } => {
+            // println!("List : {active}");
+            task::tasks_list();
         }
         Commands::Init {} => {
             task::tasks_init();
