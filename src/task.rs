@@ -1,6 +1,6 @@
 use std::fs;
 use std::fs::File;
-use std::io::Write;
+use std::io::{self, BufWriter, Write};
 
 /// Init tasks folder
 pub fn tasks_init() {
@@ -20,6 +20,7 @@ pub fn tasks_add(hex: &String, task: &String) {
         .expect(&format!("Unable to write to file [./tasks/{hex}/main.md]."));
 }
 pub fn tasks_list() {
+    let mut out = BufWriter::new(io::stdout().lock());
     for entry in fs::read_dir("./tasks/").unwrap() {
         let entry = entry.unwrap();
         if !entry.file_type().unwrap().is_dir() {
@@ -27,9 +28,7 @@ pub fn tasks_list() {
         }
         let file_path = format!("{}/main.md", entry.path().display());
         let contents = fs::read_to_string(file_path).unwrap();
-        println!(
-            "[{}] {contents}",
-            entry.path().strip_prefix("./tasks/").unwrap().display()
-        );
+        writeln!(out, "[{}] {}", entry.file_name().display(), contents).unwrap();
     }
+    out.flush().unwrap();
 }
