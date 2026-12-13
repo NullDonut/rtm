@@ -1,6 +1,7 @@
 use std::fs;
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
+use std::path::Path;
 
 const ANSI_GREEN: &str = "\x1B[0;32m";
 const ANSI_RESET: &str = "\x1B[0;0m";
@@ -96,7 +97,29 @@ fn task_find_internal(input_id: &String) -> io::Result<FindResult> {
 }
 
 /// Delete a task
-pub fn task_delete(input_id: &String) {}
+pub fn task_delete(input_id: &String) {
+    let ft: FindResult = task_find_internal(input_id).unwrap();
+    match ft.status {
+        FindStatus::Found => {
+            let file_path = format!("./tasks/{}", ft.idx.unwrap());
+            match fs::remove_dir_all(Path::new(&file_path)) {
+                Ok(()) => {
+                    println!("[{}] Succesfully deleted the task.", file_path);
+                }
+                Err(e) => {
+                    eprintln!("ERROR: Failed deleting the task. [{e}]");
+                }
+            }
+        }
+        FindStatus::Ambiguos => {
+            task_list_internal(ft);
+            eprintln!("\nERROR: Need more precise prefix to find the id.");
+        }
+        FindStatus::NotFound => {
+            eprintln!("\nERROR: The task with this id(prefix) not found.");
+        }
+    }
+}
 
 /// Find a task
 pub fn task_find(input_id: &String) {
@@ -110,7 +133,7 @@ pub fn task_find(input_id: &String) {
             eprintln!("\nERROR: Need more precise prefix to find the id.");
         }
         FindStatus::NotFound => {
-            println!("Not Found");
+            eprintln!("\nERROR: The task with this id(prefix) not found.");
         }
     }
 }

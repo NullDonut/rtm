@@ -20,6 +20,9 @@ enum Commands {
     /// Find a task either with exact id/prefix matching.
     Find { name: String },
 
+    /// Delete a task either with exact id/prefix matching.
+    Delete { id: String },
+
     /// Init a tasks folder in current directory.
     Init {},
 
@@ -67,6 +70,9 @@ fn main() {
         }
         Commands::Find { name } => {
             task::task_find(&name);
+        }
+        Commands::Delete { id } => {
+            task::task_delete(&id);
         }
         Commands::Init {} => {
             task::tasks_init();
