@@ -14,6 +14,9 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
+    /// Init a tasks folder in current directory.
+    Init {},
+
     /// Add a task
     Add { name: Vec<String> },
 
@@ -23,14 +26,14 @@ enum Commands {
     /// Delete a task either with exact id/prefix matching.
     Delete { id: String },
 
-    /// Init a tasks folder in current directory.
-    Init {},
-
     /// List the tasks
     List {
         #[arg(short, long)]
         active: bool,
     },
+
+    /// Edit a task either with exact id/prefix matching.
+    Edit { id: String },
 }
 
 fn main() {
@@ -73,6 +76,9 @@ fn main() {
         }
         Commands::Delete { id } => {
             task::task_delete(&id);
+        }
+        Commands::Edit { id } => {
+            task::task_edit(&id);
         }
         Commands::Init {} => {
             task::tasks_init();

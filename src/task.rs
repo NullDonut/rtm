@@ -29,10 +29,12 @@ pub fn tasks_init() {
         Err(e) => println!("Failed: {e}"),
     };
 }
+
+/// Add tasks folder
 pub fn tasks_add(hex: &String, task: &String) {
-    match fs::create_dir(format!("./tasks/{hex}")) {
+    match fs::create_dir_all(format!("./tasks/{hex}")) {
         Ok(()) => {}
-        Err(e) => println!("ERROR: In creating task with error {e}"),
+        Err(e) => println!("\nERROR: In creating task with error {e}"),
     };
     let mut file =
         File::create(format!("./tasks/{hex}/main.md")).expect("Unable to create a file.");
@@ -127,6 +129,33 @@ pub fn task_find(input_id: &String) {
     match ft.status {
         FindStatus::Found => {
             task_list_internal(ft);
+        }
+        FindStatus::Ambiguos => {
+            task_list_internal(ft);
+            eprintln!("\nERROR: Need more precise prefix to find the id.");
+        }
+        FindStatus::NotFound => {
+            eprintln!("\nERROR: The task with this id(prefix) not found.");
+        }
+    }
+}
+
+/// Edit  a task
+pub fn task_edit(input_id: &String) {
+    let ft: FindResult = task_find_internal(input_id).unwrap();
+    match ft.status {
+        FindStatus::Found => {
+            print!("> ");
+            io::stdout().flush().unwrap();
+            let mut new_content = String::new();
+            io::stdin()
+                .read_line(&mut new_content)
+                .expect("failed to readline");
+            let new_content = new_content.trim();
+            print!("Task succesfully edited.\n");
+            io::stdout().flush().unwrap();
+
+            tasks_add(&ft.idx.unwrap(), &new_content.to_string());
         }
         FindStatus::Ambiguos => {
             task_list_internal(ft);
