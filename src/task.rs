@@ -2,6 +2,9 @@ use std::fs;
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
 
+const ANSI_GREEN: &str = "\x1B[0;32m";
+const ANSI_RESET: &str = "\x1B[0;0m";
+
 #[derive(Default, Debug)]
 pub enum FindStatus {
     Ambiguos,
@@ -35,6 +38,8 @@ pub fn tasks_add(hex: &String, task: &String) {
     file.write_all(task.to_string().as_bytes())
         .expect(&format!("Unable to write to file [./tasks/{hex}/main.md]."));
 }
+
+/// List Tasks
 pub fn tasks_list() -> io::Result<()> {
     let mut out = BufWriter::new(io::stdout().lock());
     for entry in fs::read_dir("./tasks/")? {
@@ -52,10 +57,19 @@ fn task_list_internal(ft: FindResult) {
         let Ok(contents) = fs::read_to_string(format!("./tasks/{i}/main.md")) else {
             continue;
         };
-        writeln!(out, "[{}] {}", i, contents).unwrap();
+        let colored_part = format!(
+            "{}{}{}",
+            ANSI_GREEN,
+            &i[0..ft.common_chars_count],
+            ANSI_RESET
+        );
+        let discolored_part = &i[ft.common_chars_count..i.len()];
+        writeln!(out, "[{}{}] {}", colored_part, discolored_part, contents).unwrap();
     }
     out.flush().unwrap();
 }
+
+/// Internal task finder
 fn task_find_internal(input_id: &String) -> io::Result<FindResult> {
     let mut ft = FindResult::default();
     if input_id.len() == 0 {
@@ -71,6 +85,7 @@ fn task_find_internal(input_id: &String) -> io::Result<FindResult> {
     if ft.idx_possibles.len() == 1 {
         ft.idx = Some(ft.idx_possibles[0].clone());
         ft.status = FindStatus::Found;
+        ft.common_chars_count = 6;
     } else if ft.idx_possibles.len() > 1 {
         ft.status = FindStatus::Ambiguos;
         ft.common_chars_count = input_id.len();
@@ -79,6 +94,11 @@ fn task_find_internal(input_id: &String) -> io::Result<FindResult> {
     }
     Ok(ft)
 }
+
+/// Delete a task
+pub fn task_delete(input_id: &String) {}
+
+/// Find a task
 pub fn task_find(input_id: &String) {
     let ft: FindResult = task_find_internal(input_id).unwrap();
     match ft.status {
@@ -87,6 +107,7 @@ pub fn task_find(input_id: &String) {
         }
         FindStatus::Ambiguos => {
             task_list_internal(ft);
+            eprintln!("\nERROR: Need more precise prefix to find the id.");
         }
         FindStatus::NotFound => {
             println!("Not Found");
