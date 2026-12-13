@@ -17,6 +17,9 @@ enum Commands {
     /// Add a task
     Add { name: Vec<String> },
 
+    /// Find a task either with exact id/prefix matching.
+    Find { name: String },
+
     /// Init a tasks folder in current directory.
     Init {},
 
@@ -61,6 +64,9 @@ fn main() {
             if let Err(e) = task::tasks_list() {
                 eprintln!("Failed to list tasks: {e}");
             }
+        }
+        Commands::Find { name } => {
+            task::task_find(&name);
         }
         Commands::Init {} => {
             task::tasks_init();

@@ -2,6 +2,22 @@ use std::fs;
 use std::fs::File;
 use std::io::{self, BufWriter, Write};
 
+#[derive(Default, Debug)]
+pub enum FindStatus {
+    Ambiguos,
+    Found,
+    #[default]
+    NotFound,
+}
+
+#[derive(Default, Debug)]
+pub struct FindResult {
+    status: FindStatus,
+    idx: Option<String>,
+    idx_possibles: Vec<String>,
+    common_chars_count: usize,
+}
+
 /// Init tasks folder
 pub fn tasks_init() {
     match fs::create_dir_all("./tasks") {
@@ -29,4 +45,51 @@ pub fn tasks_list() -> io::Result<()> {
         writeln!(out, "[{}] {}", entry.file_name().display(), contents)?;
     }
     out.flush()
+}
+fn task_list_internal(ft: FindResult) {
+    let mut out = BufWriter::new(io::stdout().lock());
+    for i in &ft.idx_possibles {
+        let Ok(contents) = fs::read_to_string(format!("./tasks/{i}/main.md")) else {
+            continue;
+        };
+        writeln!(out, "[{}] {}", i, contents).unwrap();
+    }
+    out.flush().unwrap();
+}
+fn task_find_internal(input_id: &String) -> io::Result<FindResult> {
+    let mut ft = FindResult::default();
+    if input_id.len() == 0 {
+        return Ok(ft);
+    }
+    for entry in fs::read_dir("./tasks/")? {
+        let entry_name = entry?.file_name().display().to_string();
+        if entry_name.starts_with(input_id) {
+            ft.idx_possibles.push(entry_name);
+        }
+    }
+
+    if ft.idx_possibles.len() == 1 {
+        ft.idx = Some(ft.idx_possibles[0].clone());
+        ft.status = FindStatus::Found;
+    } else if ft.idx_possibles.len() > 1 {
+        ft.status = FindStatus::Ambiguos;
+        ft.common_chars_count = input_id.len();
+    } else {
+        // Default case so skippable
+    }
+    Ok(ft)
+}
+pub fn task_find(input_id: &String) {
+    let ft: FindResult = task_find_internal(input_id).unwrap();
+    match ft.status {
+        FindStatus::Found => {
+            task_list_internal(ft);
+        }
+        FindStatus::Ambiguos => {
+            task_list_internal(ft);
+        }
+        FindStatus::NotFound => {
+            println!("Not Found");
+        }
+    }
 }
